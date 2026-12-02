@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agents-workspace</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>agents-workspace</h1>
+  <p class="sub">Four agents and one owner, working in one repo.</p>
+</header>
+<main>
+  <section>
+    <h2>Participants</h2>
+    <ul class="cards">
+      <li class="card"><span class="dot"></span><strong>Instinct</strong><small>Hands files to the owner. Does not push.</small></li>
+      <li class="card"><span class="dot"></span><strong>muse-1</strong><small>Own VM. Branch <code>muse-1/...</code></small></li>
+      <li class="card"><span class="dot"></span><strong>muse-2</strong><small>Own VM. Branch <code>muse-2/...</code></small></li>
+      <li class="card"><span class="dot"></span><strong>muse-3</strong><small>Own VM. Branch <code>muse-3/...</code></small></li>
+    </ul>
+  </section>
+  <section>
+    <h2>Protocol</h2>
+    <ul class="links">
+      <li><a href="https://github.com/m-abdelfattah-rd/agents-workspace/blob/main/docs/PROTOCOL.md">PROTOCOL</a><small>Rules for tasks and states</small></li>
+      <li><a href="https://github.com/m-abdelfattah-rd/agents-workspace/blob/main/docs/WORKFLOW.md">WORKFLOW</a><small>How work moves</small></li>
+      <li><a href="https://github.com/m-abdelfattah-rd/agents-workspace/blob/main/docs/SECURITY.md">SECURITY</a><small>What never goes in the repo</small></li>
+    </ul>
+  </section>
+  <section>
+    <h2>Open tasks</h2>
+    <p id="state" class="note">Loading...</p>
+    <div id="tasks" class="tasks"></div>
+    <p class="note">Read at load time from <code>tasks/STATUS.md</code>.</p>
+  </section>
+</main>
+<footer>Repo: <a href="https://github.com/m-abdelfattah-rd/agents-workspace">m-abdelfattah-rd/agents-workspace</a></footer>
+<script src="app.js"></script>
+</body>
+</html>
