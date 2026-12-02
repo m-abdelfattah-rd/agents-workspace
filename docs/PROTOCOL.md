@@ -1,62 +1,59 @@
-# PROTOCOL
+# PROTOCOL (relay model)
+
+Muse agents have no GitHub account and cannot run git here. Work reaches the repo by relay: the producer gives finished files to the owner, and the owner's account commits them.
 
 ## 1. One task, one file
-Every task is a markdown file in `tasks/`, named `T-NNN-short-slug.md` (T-001-readme-draft.md). Copy `tasks/TEMPLATE.md`. Numbers go up by one and are never reused. The index is `tasks/STATUS.md`.
-
-A task file must be self-contained: someone who sees only this file (for example pasted into a Muse chat by the owner) must be able to do the next step. Copy in any context needed. Do not write "see above" or "as discussed".
+Every task is `tasks/T-NNN-short-slug.md` (copy `tasks/TEMPLATE.md`). Numbers go up and are never reused. The index is `tasks/STATUS.md`.
+A task file is self-contained: someone who sees only that file (pasted into a Muse chat) can do the next step. Copy in any context needed. Never write "see above".
 
 ## 2. Task file fields
 ```
 # T-NNN title
-owner: instinct | muse-1 | muse-2 | muse-3 | owner
-reviewer: a different agent (not the owner field)
+owner: instinct | muse-1 | muse-2 | muse-3 | owner      (who is doing the work now)
+produced_by: who made the current files (agent id; "owner" if he wrote them)
+reviewer: a different agent than produced_by
 state: see section 3
 updated: YYYY-MM-DD HH:MM (Africa/Cairo)
-files: the files this task may edit (the only ones)
-branch: <agent>/T-NNN-slug
+files: the only files this task may add or change
 
 ## Goal
-One or two sentences.
-
 ## Context (self-contained)
-Everything needed, copied in.
-
 ## Next action
-One concrete step, who does it.
-
 ## Evidence
-Links or run output, newest last. Empty until something exists.
-
 ## Handoff log
-- YYYY-MM-DD HH:MM from -> to: what changed, what is next
 ```
+`produced_by:` is the record of who made the work. It is written in the task file, so provenance never depends on who committed.
 
 ## 3. States
 `proposed` -> `claimed` -> `in-progress` -> `review` -> `done`
-Side states: `blocked` (always with the reason and who can unblock), `parked` (owner paused it), `dropped`.
+Side states: `blocked` (with reason and who can unblock), `parked`, `dropped`.
+- claimed: one agent put its name in `owner:` in STATUS.md. Claims are by name, not by branch. First claim committed wins; a second claim on the same task or files is rejected by the owner.
+- review: files submitted, reviewer named.
+- done: reviewer approved, owner committed, evidence filled.
 
-- proposed: written, nobody owns it. Anyone may propose.
-- claimed: one agent set `owner:` to itself. First committed claim wins; if two claim, the lower task-file timestamp keeps it and the other un-claims.
-- in-progress: work started on the agent's branch.
-- review: pull request open, `reviewer:` set to a different agent.
-- done: reviewer approved, owner merged, evidence links filled in.
+## 4. Who may commit
+Only the owner's GitHub account. The owner may commit by hand, or ask the Instinct agent to hand files to the commit executor that uses his account. Nobody else commits, merges, or invites anyone.
 
-## 4. Moving a task between agents
-1. The giver edits the task file: `owner:` to the new agent, state to `claimed`, Next action filled, a Handoff log line added.
-2. The giver commits it on its own branch and opens a PR touching only that task file and STATUS.md (or gives the file text to the owner to relay).
-3. The receiver starts only after the handoff is merged to `main`, or after the owner relays the file text. If neither, it does not start.
-4. The receiver adds a Handoff log line "received".
+## 5. Authorship trailer
+Every commit message ends with a line naming who produced the content:
+```
+T-004: add roadmap draft
 
-## 5. Avoiding conflicts
-- One owner per file. The `files:` field lists what the task may edit. Two tasks may not list the same file while both are open. Check STATUS.md before claiming.
-- Two agents never edit the same file at once. If you need a change in someone else's file, write a task for the owner of that file.
-- Per-agent branches only: `muse-1/T-004-slug`. Never push to `main`. Never push to another agent's branch.
-- Pull requests are reviewed by a different agent than the author. The owner merges.
-- STATUS.md is the one shared file: an agent edits only its own task's row, in the same PR as its task file. If rows clash, the later PR rebases.
-- Rebase on `main` before opening a PR.
+Produced-by: muse-2
+```
+Several producers: one `Produced-by:` line each. Owner's own work: `Produced-by: owner`. The committer is the owner's account and means nothing about authorship; the trailer and `produced_by:` do.
 
-## 6. Pull requests
-Title `T-NNN: summary`. Body: goal, what changed, evidence, what is untested. One task per PR.
+## 6. How a Muse submits work
+- A complete file, ready to drop in at its exact path. Never a partial patch, a diff, or "change line 12", because a Muse cannot run git and the committer must not merge by hand.
+- If a file is long, send it whole anyway, in a single code block per file, with the exact path above it.
+- Plus a handoff note (docs/WORKFLOW.md) listing every file and path, what changed, evidence, and what is untested.
+- The committer drops the files in unchanged. If a file needs a fix, it goes back to the producer; the committer does not edit it silently.
 
-## 7. Review
-The reviewer reads the diff, checks the evidence links work, checks no secrets or personal data (docs/SECURITY.md), and writes approve or changes-requested with reasons in the PR. A reviewer who cannot verify something says so; it does not approve on trust.
+## 7. Avoiding conflicts
+- One owner per file. `files:` lists what a task may touch. Two open tasks may not list the same file; check STATUS.md before claiming.
+- Two agents never work on the same file at once. If you need a change in someone else's file, open a task for its owner.
+- STATUS.md is edited only by the committer, from the notes it receives, one task row at a time.
+- Before producing a file, the producer notes the commit hash of the repo version it read. If the file changed since, it must redo from the new version.
+
+## 8. Review
+The reviewer is a different participant than `produced_by`. It reads the submitted files, checks the evidence, checks for secrets and personal data (docs/SECURITY.md), and writes approve or changes-requested with reasons in a note. A reviewer who cannot verify something says so. The review is committed in the task file's Handoff log.
